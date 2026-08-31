@@ -10,6 +10,7 @@
  */
 
 import { INSTRUMENTS } from './music/patterns.js';
+import { DEFAULT_ROOT, isNoteName } from './music/pitch.js';
 
 const STORAGE_KEY = 'salsa-rhythm:settings';
 const SCHEMA_VERSION = 1;
@@ -23,7 +24,8 @@ export function defaultSettings() {
     version: SCHEMA_VERSION,
     bpm: DEFAULT_BPM,
     masterVolume: 0.8,
-    direction: '3-2',
+    direction: '2-3',
+    rootNote: DEFAULT_ROOT, // root for pitched instruments (bass)
     countLabels: 'dancer', // 'dancer' | 'musician'
     countIn: false,
     instruments: Object.fromEntries(
@@ -54,6 +56,7 @@ export function normalize(raw) {
   if (raw.direction === '2-3' || raw.direction === '3-2') {
     settings.direction = raw.direction;
   }
+  if (isNoteName(raw.rootNote)) settings.rootNote = raw.rootNote;
   if (raw.countLabels === 'dancer' || raw.countLabels === 'musician') {
     settings.countLabels = raw.countLabels;
   }

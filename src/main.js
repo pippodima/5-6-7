@@ -8,7 +8,11 @@ import { createEngine } from './audio/engine.js';
 import { createCounter } from './ui/counter.js';
 import { createMixerUi } from './ui/mixer.js';
 import { createTransport } from './ui/transport.js';
-import { createDirectionControl, createSettingsSheet } from './ui/settings.js';
+import {
+  createDirectionControl,
+  createKeyControl,
+  createSettingsSheet,
+} from './ui/settings.js';
 import { createWakeLock } from './ui/wakeLock.js';
 
 const state = createState();
@@ -68,6 +72,7 @@ const transport = createTransport({
 });
 
 createDirectionControl({ state });
+createKeyControl({ state });
 createSettingsSheet({ state });
 
 // Space toggles playback where there is a keyboard; harmless on a phone.

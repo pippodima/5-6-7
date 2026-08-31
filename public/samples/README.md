@@ -33,6 +33,11 @@ Every key is optional. Declare only what you have.
 
 The articulation names must match the ones in `src/music/patterns.js`.
 
+**The bass is synth-only.** It is pitched, and a one-shot carries the pitch it
+was recorded at — playing one untransposed would simply be the wrong note. Any
+bass entry in the manifest is ignored, and the synth voice is used instead.
+Per-note sample support is a separate piece of work.
+
 ## Sample requirements
 
 - **One-shots only — never loops.** A one-shot is a single hit (0.05–1.0 s) with

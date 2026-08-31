@@ -53,11 +53,17 @@
         <button type="button" class="tap" id="tap">Tap</button>
       </section>
 
-      <section class="direction" aria-label="Clave direction">
-        <span class="direction__label">Clave</span>
-        <div class="segmented" id="direction" role="group">
-          <button type="button" data-direction="2-3" aria-pressed="false">2-3</button>
-          <button type="button" data-direction="3-2" aria-pressed="true">3-2</button>
+      <section class="controls">
+        <div class="control-row">
+          <span class="control-row__label">Clave</span>
+          <div class="segmented" id="direction" role="group" aria-label="Clave direction">
+            <button type="button" data-direction="2-3" aria-pressed="true">2-3</button>
+            <button type="button" data-direction="3-2" aria-pressed="false">3-2</button>
+          </div>
+        </div>
+        <div class="control-row">
+          <label class="control-row__label" for="root-note">Key</label>
+          <select class="select" id="root-note"></select>
         </div>
       </section>
 

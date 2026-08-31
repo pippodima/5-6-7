@@ -61,10 +61,13 @@ export function createVoice(context, instrumentId, destination, samples = {}) {
 
   return {
     trigger(when, options = {}) {
-      const { velocity = 1, articulation = 'hit' } = options;
+      const { velocity = 1, articulation = 'hit', frequency } = options;
       const buffer = buffers[articulation];
 
-      if (!buffer) {
+      // Pitched instruments stay on the synth: a one-shot carries the pitch it
+      // was recorded at, and playing it back untransposed would simply be the
+      // wrong note. Per-note sample support is a separate piece of work.
+      if (frequency !== undefined || !buffer) {
         synth?.trigger(when, options);
         return;
       }

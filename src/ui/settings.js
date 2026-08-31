@@ -1,6 +1,8 @@
 /**
- * Clave direction control and the settings sheet (spec §5.3, §7).
+ * Clave direction, key selector, and the settings sheet (spec §5.3, §7).
  */
+
+import { NOTE_NAMES } from '../music/pitch.js';
 
 /** Wire a segmented button group to a settings key. */
 function segmented(root, attribute, read, write) {
@@ -36,6 +38,33 @@ export function createDirectionControl({ state }) {
   state.subscribe((settings, changed) => {
     if (changed.includes('direction')) render(settings.direction);
   });
+}
+
+/** Root note for the bass. Only meaningful while a pitched layer is on. */
+export function createKeyControl({ state }) {
+  const select = document.getElementById('root-note');
+
+  for (const note of NOTE_NAMES) {
+    const option = document.createElement('option');
+    option.value = note;
+    option.textContent = note;
+    select.appendChild(option);
+  }
+
+  select.addEventListener('change', () =>
+    state.update({ rootNote: select.value }),
+  );
+
+  function render() {
+    const { rootNote } = state.get();
+    if (select.value !== rootNote) select.value = rootNote;
+  }
+
+  state.subscribe((_settings, changed) => {
+    if (changed.includes('rootNote')) render();
+  });
+
+  render();
 }
 
 export function createSettingsSheet({ state }) {

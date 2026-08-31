@@ -3,13 +3,14 @@ import { defaultSettings, normalize, clampBpm, DEFAULT_BPM } from './state.js';
 import { INSTRUMENTS } from './music/patterns.js';
 
 describe('defaults', () => {
-  it('starts at 180 BPM in 3-2 with dancer labels and no count-in', () => {
+  it('starts at 180 BPM in 2-3 with dancer labels and no count-in', () => {
     const settings = defaultSettings();
     expect(settings.bpm).toBe(DEFAULT_BPM);
     expect(settings.bpm).toBe(180);
-    expect(settings.direction).toBe('3-2');
+    expect(settings.direction).toBe('2-3');
     expect(settings.countLabels).toBe('dancer');
     expect(settings.countIn).toBe(false);
+    expect(settings.rootNote).toBe('A');
   });
 
   it('takes each instrument’s on/off and volume from the table', () => {
@@ -40,9 +41,25 @@ describe('normalize', () => {
   it('restores a full saved settings object unchanged', () => {
     const saved = defaultSettings();
     saved.bpm = 96;
-    saved.direction = '2-3';
+    saved.direction = '3-2';
+    saved.rootNote = 'F#';
     saved.countIn = true;
     expect(normalize(JSON.parse(JSON.stringify(saved)))).toEqual(saved);
+  });
+
+  it('keeps a saved clave direction rather than forcing the new default', () => {
+    // Settings saved before 2-3 became the default must survive untouched.
+    expect(normalize({ direction: '3-2' }).direction).toBe('3-2');
+  });
+
+  it('adds the bass to settings saved before it existed', () => {
+    const old = { bpm: 180, instruments: { clave: { enabled: true, volume: 0.85 } } };
+    const settings = normalize(old);
+    expect(settings.instruments.bass).toEqual({
+      enabled: true,
+      volume: INSTRUMENTS.find((i) => i.id === 'bass').defaultVolume,
+    });
+    expect(settings.rootNote).toBe('A');
   });
 
   it('clamps an out-of-range BPM instead of rejecting it', () => {
@@ -51,8 +68,9 @@ describe('normalize', () => {
   });
 
   it('ignores invalid enum values', () => {
-    expect(normalize({ direction: 'sideways' }).direction).toBe('3-2');
+    expect(normalize({ direction: 'sideways' }).direction).toBe('2-3');
     expect(normalize({ countLabels: 'martian' }).countLabels).toBe('dancer');
+    expect(normalize({ rootNote: 'H' }).rootNote).toBe('A');
   });
 
   it('fills in an instrument added since the settings were saved', () => {

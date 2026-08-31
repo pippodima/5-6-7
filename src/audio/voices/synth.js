@@ -169,6 +169,45 @@ function congaTip(ctx, out, when, velocity) {
   env.connect(out);
 }
 
+/**
+ * Bass: sub + body through a lowpass with a plucked cutoff envelope.
+ *
+ * The upper partials are deliberate. A salsa bass lives at 65–125 Hz, which a
+ * phone speaker cannot reproduce at all; the 2nd and 3rd harmonics let the ear
+ * infer the missing fundamental, so the line still reads as pitched on the
+ * device this app is built for.
+ */
+function bass(ctx, out, when, velocity, frequency) {
+  const decay = 0.38;
+  const stop = when + decay + 0.08;
+
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.Q.value = 1;
+  filter.frequency.setValueAtTime(Math.min(2600, frequency * 20), when);
+  filter.frequency.exponentialRampToValueAtTime(
+    Math.max(240, frequency * 3),
+    when + 0.18,
+  );
+
+  for (const [type, ratio, level] of [
+    ['sine', 1, 0.6], // sub
+    ['triangle', 1, 0.45], // body
+    ['triangle', 2, 0.16], // phone-speaker help
+    ['square', 3, 0.05],
+  ]) {
+    const o = osc(ctx, type, frequency * ratio, when, stop);
+    const trim = ctx.createGain();
+    trim.gain.value = level;
+    o.connect(trim);
+    trim.connect(filter);
+  }
+
+  const env = decayEnv(ctx, when, 0.85 * velocity, decay, 0.006);
+  filter.connect(env);
+  env.connect(out);
+}
+
 /** Cáscara: stick on the timbale shell — bandpassed noise ~3 kHz, ~25 ms. */
 function cascaraStick(ctx, out, when, velocity) {
   const decay = 0.028;
@@ -212,6 +251,9 @@ const BUILDERS = {
   },
 
   cascara: (ctx, out, when, velocity) => cascaraStick(ctx, out, when, velocity),
+
+  bass: (ctx, out, when, velocity, _articulation, frequency) =>
+    bass(ctx, out, when, velocity, frequency ?? 110),
 };
 
 /**
@@ -223,8 +265,8 @@ export function createSynthVoice(context, instrumentId, destination) {
   if (!build) return null;
 
   return {
-    trigger(when, { velocity = 1, articulation = 'hit' } = {}) {
-      build(context, destination, when, velocity, articulation);
+    trigger(when, { velocity = 1, articulation = 'hit', frequency } = {}) {
+      build(context, destination, when, velocity, articulation, frequency);
     },
   };
 }

@@ -56,6 +56,9 @@ export function buildSlotMap(instruments, direction) {
         instrumentId: instrument.id,
         articulation: step.articulation,
         velocity: step.velocity,
+        // Present only for pitched instruments; resolved to a frequency by
+        // the engine against the currently selected root.
+        degree: step.degree,
       });
     }
   }

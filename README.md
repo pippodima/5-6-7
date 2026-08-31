@@ -10,8 +10,10 @@ standalone and runs fully offline — no reception needed.
 
 ## What it does
 
-- Clave (2-3 / 3-2), campana, congas, cáscara and timbal bell, each with its own
-  on/off toggle and volume
+- Clave (2-3 / 3-2), campana, congas, bass, cáscara and timbal bell, each with
+  its own on/off toggle and volume
+- Bass plays the tumbao — silent on 1, fifth on the "and" of 2, root anticipated
+  on beat 4 — with a key selector for the root
 - One tempo knob, 60–250 BPM, with steppers and tap tempo — all layers stay locked
 - Eight-dot count indicator driven by the audio clock, labelled for dancers
   (`1 2 3 · 5 6 7 ·`) or musicians (`1 2 3 4 5 6 7 8`)

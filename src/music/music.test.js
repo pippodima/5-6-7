@@ -8,6 +8,13 @@ import {
   SLOTS_PER_CYCLE,
 } from './clave.js';
 import { createTapTempo, rejectOutliers } from './tapTempo.js';
+import {
+  NOTE_NAMES,
+  degreeFrequency,
+  noteToMidi,
+  midiToFrequency,
+  isNoteName,
+} from './pitch.js';
 
 const slotsOf = (steps) => steps.map((s) => s.slot).sort((a, b) => a - b);
 
@@ -53,6 +60,84 @@ describe('patterns table', () => {
     );
     expect(byArt.heel).toBeLessThan(byArt.slap / 2);
     expect(byArt.tip).toBeLessThan(byArt.open / 2);
+  });
+});
+
+describe('bass tumbao', () => {
+  const bass = INSTRUMENTS_BY_ID.bass;
+
+  it('is a pitched one-bar pattern', () => {
+    expect(bass.pitched).toBe(true);
+    expect(bass.bars).toBe(1);
+    expect(bass.rotatable).toBe(false);
+  });
+
+  it('stays silent on beat 1 — the signature of the tumbao', () => {
+    expect(bass.steps.some((s) => s.slot === 0)).toBe(false);
+  });
+
+  it('plays the fifth on the "and" of 2 and anticipates the root on beat 4', () => {
+    const bySlot = Object.fromEntries(bass.steps.map((s) => [s.slot, s]));
+    expect(slotsOf(bass.steps)).toEqual([3, 6]);
+    expect(bySlot[3].degree).toBe(-5); // fifth below the root
+    expect(bySlot[6].degree).toBe(0); // root, arriving before the downbeat
+  });
+
+  it('gives every pitched step a degree, and no percussion step one', () => {
+    for (const inst of INSTRUMENTS) {
+      for (const step of inst.steps) {
+        if (inst.pitched) expect(Number.isFinite(step.degree)).toBe(true);
+        else expect(step.degree).toBeUndefined();
+      }
+    }
+  });
+
+  it('carries the degree through expansion and the slot map', () => {
+    const expanded = expand(bass, '3-2');
+    expect(expanded.map((s) => s.slot)).toEqual([3, 6, 11, 14]);
+    expect(expanded.every((s) => Number.isFinite(s.degree))).toBe(true);
+
+    const map = buildSlotMap([bass], '3-2');
+    expect(map[6][0]).toMatchObject({ instrumentId: 'bass', degree: 0 });
+  });
+});
+
+describe('pitch', () => {
+  it('has the twelve chromatic notes', () => {
+    expect(NOTE_NAMES).toHaveLength(12);
+    expect(new Set(NOTE_NAMES).size).toBe(12);
+  });
+
+  it('puts A at 110 Hz — the bass register, not concert A', () => {
+    expect(degreeFrequency('A', 0)).toBeCloseTo(110, 4);
+  });
+
+  it('resolves the tumbao’s fifth below to E under an A root', () => {
+    expect(degreeFrequency('A', -5)).toBeCloseTo(82.407, 2);
+    expect(noteToMidi('A') - 5).toBe(noteToMidi('E'));
+  });
+
+  it('keeps every root inside the bass register', () => {
+    for (const note of NOTE_NAMES) {
+      const f = degreeFrequency(note, 0);
+      expect(f).toBeGreaterThan(60);
+      expect(f).toBeLessThan(130);
+    }
+  });
+
+  it('doubles frequency every twelve semitones', () => {
+    expect(degreeFrequency('C', 12)).toBeCloseTo(degreeFrequency('C', 0) * 2, 6);
+  });
+
+  it('agrees with the MIDI reference pitch', () => {
+    expect(midiToFrequency(69)).toBeCloseTo(440, 6);
+  });
+
+  it('rejects junk note names', () => {
+    expect(isNoteName('H')).toBe(false);
+    expect(isNoteName('Db')).toBe(false); // sharps only
+    expect(degreeFrequency('H', 0)).toBeNull();
+    expect(noteToMidi('nope')).toBeNull();
   });
 });
 

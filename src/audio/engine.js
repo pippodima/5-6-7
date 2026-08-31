@@ -8,6 +8,7 @@
 
 import { INSTRUMENTS } from '../music/patterns.js';
 import { buildSlotMap, SLOTS_PER_CYCLE } from '../music/clave.js';
+import { degreeFrequency } from '../music/pitch.js';
 import { unlock } from './context.js';
 import { createMixer } from './mixer.js';
 import { createScheduler } from './scheduler.js';
@@ -73,6 +74,15 @@ export function createEngine(state) {
     }
   }
 
+  /**
+   * Resolve a pitched hit against the currently selected root, so changing key
+   * takes effect on the next note without restarting.
+   */
+  function frequencyFor(hit) {
+    if (hit.degree === undefined) return undefined;
+    return degreeFrequency(state.get().rootNote, hit.degree) ?? undefined;
+  }
+
   function onSlot({ slot, cycle, time }) {
     const countingIn = cycle < countInCycles;
 
@@ -83,6 +93,7 @@ export function createEngine(state) {
       voices[hit.instrumentId]?.trigger(time, {
         velocity: hit.velocity,
         articulation: hit.articulation,
+        frequency: frequencyFor(hit),
       });
       enqueue(hitQueue, { instrumentId: hit.instrumentId, time });
     }
@@ -173,6 +184,7 @@ export function createEngine(state) {
       voices[instrumentId].trigger(context.currentTime + 0.02, {
         velocity: step?.velocity ?? 1,
         articulation: step?.articulation ?? 'hit',
+        frequency: step ? frequencyFor(step) : undefined,
       });
     },
 

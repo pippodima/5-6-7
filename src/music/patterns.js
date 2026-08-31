@@ -11,7 +11,12 @@
  * Adding an instrument is a table entry plus a voice in audio/voices/synth.js.
  */
 
-/** @typedef {{ slot: number, articulation: string, velocity: number }} Step */
+/**
+ * @typedef {{ slot: number, articulation: string, velocity: number,
+ *             degree?: number }} Step
+ * `degree` is semitones relative to the selected root, and only pitched
+ * instruments carry it. Unpitched percussion ignores pitch entirely.
+ */
 
 const hits = (slots, articulation, velocity) =>
   slots.map((slot) => ({ slot, articulation, velocity }));
@@ -59,6 +64,26 @@ export const INSTRUMENTS = [
       { slot: 5, articulation: 'tip', velocity: 0.25 },
       { slot: 6, articulation: 'open', velocity: 1.0 },
       { slot: 7, articulation: 'open', velocity: 0.95 },
+    ],
+  },
+  {
+    id: 'bass',
+    name: 'Bass',
+    bars: 1,
+    rotatable: false,
+    pitched: true,
+    defaultOn: true,
+    defaultVolume: 0.7,
+    // Tumbao. The defining feature is what is NOT played: beat 1 is silent.
+    // The fifth falls on the "and" of 2 and the root is anticipated on beat 4,
+    // arriving ahead of the downbeat — that push is what makes the bass pull
+    // the groove forward and reinforce the 4 pause for dancers.
+    //
+    // UNVERIFIED, like cáscara: this is the standard one-bar tumbao, but
+    // variants abound. Revise these two lines after checking by ear.
+    steps: [
+      { slot: 3, articulation: 'note', velocity: 0.8, degree: -5 },
+      { slot: 6, articulation: 'note', velocity: 1.0, degree: 0 },
     ],
   },
   {
