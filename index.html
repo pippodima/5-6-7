@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <!-- maximum-scale/user-scalable stop double-tap zoom on rapid transport taps (spec §7) -->
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0d0f13" />
+    <meta name="description" content="Layered salsa groove practice tool" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>5-6-7</title>
+  </head>
+  <body>
+    <main class="app">
+      <section class="counter" aria-label="Beat count">
+        <ol class="counter__dots" id="counter-dots"></ol>
+      </section>
+
+      <section class="transport">
+        <button
+          type="button"
+          class="play"
+          id="play"
+          aria-pressed="false"
+        >
+          <span class="play__glyph" aria-hidden="true">▶</span>
+          <span class="play__label" id="play-label">Play</span>
+        </button>
+
+        <div class="tempo">
+          <button type="button" class="stepper" id="bpm-down" aria-label="Slower by 1 BPM">−</button>
+          <div class="tempo__readout">
+            <output class="tempo__value" id="bpm-value" for="tempo-slider">180</output>
+            <span class="tempo__unit">BPM</span>
+          </div>
+          <button type="button" class="stepper" id="bpm-up" aria-label="Faster by 1 BPM">+</button>
+        </div>
+
+        <input
+          class="slider slider--tempo"
+          type="range"
+          id="tempo-slider"
+          min="60"
+          max="250"
+          step="1"
+          value="180"
+          aria-label="Tempo"
+        />
+
+        <button type="button" class="tap" id="tap">Tap</button>
+      </section>
+
+      <section class="direction" aria-label="Clave direction">
+        <span class="direction__label">Clave</span>
+        <div class="segmented" id="direction" role="group">
+          <button type="button" data-direction="2-3" aria-pressed="false">2-3</button>
+          <button type="button" data-direction="3-2" aria-pressed="true">3-2</button>
+        </div>
+      </section>
+
+      <section class="mixer" aria-label="Mixer">
+        <ul class="mixer__rows" id="mixer-rows"></ul>
+      </section>
+
+      <section class="master">
+        <label class="master__label" for="master-slider">Master</label>
+        <input
+          class="slider"
+          type="range"
+          id="master-slider"
+          min="0"
+          max="100"
+          step="1"
+          value="80"
+        />
+      </section>
+
+      <button type="button" class="settings-open" id="settings-open">
+        <span aria-hidden="true">⚙</span> Settings
+      </button>
+    </main>
+
+    <dialog class="sheet" id="settings">
+      <h2 class="sheet__title">Settings</h2>
+
+      <fieldset class="sheet__group">
+        <legend>Count labels</legend>
+        <div class="segmented" id="count-labels" role="group">
+          <button type="button" data-labels="dancer" aria-pressed="true">
+            1 2 3 · 5 6 7 ·
+          </button>
+          <button type="button" data-labels="musician" aria-pressed="false">
+            1 2 3 4 5 6 7 8
+          </button>
+        </div>
+      </fieldset>
+
+      <label class="sheet__toggle">
+        <input type="checkbox" id="count-in" />
+        <span>
+          Count-in
+          <small>One cycle of clave alone before the band enters</small>
+        </span>
+      </label>
+
+      <div class="sheet__actions">
+        <button type="button" class="sheet__reset" id="reset">Reset to defaults</button>
+        <button type="button" class="sheet__close" id="settings-close">Done</button>
+      </div>
+    </dialog>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
