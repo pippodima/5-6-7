@@ -2,6 +2,8 @@
   "name": "5-6-7",
   "private": true,
   "version": "1.0.0",
+  "description": "Practice salsa rhythm with a band you can mute — layered percussion and bass tumbao locked to one tempo, offline PWA",
+  "license": "MIT",
   "type": "module",
   "scripts": {
     "dev": "vite",
